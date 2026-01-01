@@ -1,0 +1,6 @@
+{
+  "mode": "sandboxed",
+  "approval_required": true,
+  "rollback_enabled": true,
+  "network_guard": true
+}

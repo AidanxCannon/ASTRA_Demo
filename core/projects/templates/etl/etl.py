@@ -1,0 +1,1 @@
+from datetime import datetime\n\ndef extract():\n    return [{'timestamp': datetime.utcnow().isoformat(), 'value': 42}]\n\ndef transform(rows):\n    return [dict(row, value=row['value'] * 2) for row in rows]\n\ndef load(rows):\n    for row in rows:\n        print('Loaded', row)\n\nif __name__ == '__main__':\n    data = transform(extract())\n    load(data)\n

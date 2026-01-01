@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ASTRA Console</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0c0f1a;
+        --panel: #161b2e;
+        --accent: #7f5af0;
+        --text: #f5f5f5;
+        --muted: #9aa0c2;
+        --user: #1f6feb;
+        --astra: #7f5af0;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at top, #141a2f, #05060f 60%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+      }
+
+      .app {
+        width: min(900px, 100%);
+        background: var(--panel);
+        border-radius: 20px;
+        border: 1px solid rgba(127, 90, 240, 0.2);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+        gap: 1rem;
+      }
+
+      header {
+        font-size: 1.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+
+      header span {
+        font-size: 0.9rem;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+      }
+
+      .chat-area {
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-height: 60vh;
+      }
+
+      .message {
+        padding: 0.9rem 1.1rem;
+        border-radius: 16px;
+        max-width: 70%;
+        line-height: 1.4;
+        position: relative;
+        animation: fadeIn 0.2s ease-in;
+      }
+
+      .message.user {
+        align-self: flex-end;
+        background: linear-gradient(135deg, var(--user), #3584ff);
+        color: white;
+        border-bottom-right-radius: 4px;
+      }
+
+      .message.astra {
+        align-self: flex-start;
+        background: rgba(127, 90, 240, 0.15);
+        border: 1px solid rgba(127, 90, 240, 0.3);
+        border-bottom-left-radius: 4px;
+      }
+
+      .timestamp {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 0.35rem;
+      }
+
+      form {
+        display: flex;
+        gap: 0.75rem;
+      }
+
+      input[type="text"] {
+        flex: 1;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        background: rgba(5, 7, 15, 0.9);
+        color: var(--text);
+        padding: 0.9rem 1.2rem;
+        font-size: 1rem;
+        outline: none;
+        transition: border 0.2s ease;
+      }
+
+      input[type="text"]:focus {
+        border-color: var(--accent);
+      }
+
+      button {
+        border: none;
+        border-radius: 14px;
+        padding: 0 1.6rem;
+        font-weight: 600;
+        background: var(--accent);
+        color: white;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(127, 90, 240, 0.4);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding: 1rem;
+        }
+        .app {
+          padding: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div>ASTRA Console</div>
+        <span>offline autonomy</span>
+      </header>
+      <div id="chat-area" class="chat-area"></div>
+      <form id="chat-form">
+        <input id="chat-input" type="text" placeholder="Plan, build, or learn..." autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+
+    <script>
+      const chatArea = document.getElementById("chat-area");
+      const chatForm = document.getElementById("chat-form");
+      const chatInput = document.getElementById("chat-input");
+      const historyKey = "astra_chat_history";
+
+      let messages = JSON.parse(localStorage.getItem(historyKey) || "[]");
+      renderMessages();
+
+      function renderMessages() {
+        chatArea.innerHTML = "";
+        messages.forEach((msg) => appendBubble(msg));
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }
+
+      function appendBubble({ role, text, timestamp }) {
+        const bubble = document.createElement("div");
+        bubble.className = `message ${role === "user" ? "user" : "astra"}`;
+        bubble.textContent = text;
+
+        const ts = document.createElement("div");
+        ts.className = "timestamp";
+        const date = timestamp ? new Date(timestamp) : new Date();
+        ts.textContent = date.toLocaleTimeString();
+        bubble.appendChild(ts);
+
+        chatArea.appendChild(bubble);
+      }
+
+      function persistHistory() {
+        localStorage.setItem(historyKey, JSON.stringify(messages));
+      }
+
+      function addMessage(role, text, timestamp = new Date().toISOString()) {
+        messages.push({ role, text, timestamp });
+        persistHistory();
+        renderMessages();
+      }
+
+      chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        addMessage("user", text);
+        chatInput.value = "";
+
+        try {
+          const response = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text }),
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            addMessage("assistant", data.error || "ASTRA encountered an error.");
+            return;
+          }
+
+          if (Array.isArray(data.history)) {
+            messages = data.history;
+            persistHistory();
+            renderMessages();
+          } else if (data.reply) {
+            addMessage("assistant", data.reply);
+          }
+        } catch (error) {
+          addMessage("assistant", `Connection issue: ${error.message}`);
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "theme": "dark",
+  "default_model": "llama3:8b",
+  "show_thoughts": true,
+  "font_size": 14,
+  "window_size": [1100, 720]
+}

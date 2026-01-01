@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual Environments
+.venv/
+.venv312/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ASTRA Runtime Data
+.env
+.env.local
+.env.*.local
+
+# Execution Artifacts
+sandbox_workspace/
+workspace/
+data/chats/
+data/logs/
+data/backups/
+data/screenshots/
+data/memory/
+data/plans/
+data/runtime/
+data/reflections/
+data/reports/
+data/sessions.db
+data/metadata.json
+data/astra.db
+
+# Build Artifacts
+*.exe
+*.app/
+
+# OS Files
+Thumbs.db
+.AppleDouble
+.LSOverride
+
+# Editor Backups
+*.bak
+*.backup
+*.tmp
+
+# Large Files
+*.pth
+*.h5
+*.model
+*.pkl
+

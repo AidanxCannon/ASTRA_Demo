@@ -1,0 +1,1 @@
+import argparse\n\nparser = argparse.ArgumentParser(description='CLI template for Astra Projects')\nparser.add_argument('--name', default='world')\n\nif __name__ == '__main__':\n    args = parser.parse_args()\n    print(f'Hello {args.name}!')\n
